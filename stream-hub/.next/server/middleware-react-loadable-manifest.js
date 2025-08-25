@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST='{"components/VideoPlayer.tsx -> hls.js":{"id":3915,"files":["static/chunks/a4634e51.7ff247e8c34361ab.js"]}}';
