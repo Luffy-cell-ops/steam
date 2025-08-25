@@ -1,0 +1,96 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Media {
+  id            String   @id @default(cuid())
+  sourceId      String
+  source        Source
+  title         String
+  description   String?
+  year          Int?
+  type          MediaType
+  posterImage   String?
+  backdropImage String?
+  genres        Json?
+  seasons       Season[]
+  episodes      Episode[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  favorites     Favorite[]
+  plays         Play[]
+  slug          String   @unique
+  // Unique across a given source
+  @@unique([source, sourceId])
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  number    Int
+  title     String?
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId   String
+  episodes  Episode[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([mediaId, number])
+}
+
+model Episode {
+  id          String   @id @default(cuid())
+  number      Int
+  title       String
+  description String?
+  season      Season?  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  seasonId    String?
+  media       Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId     String
+  durationSec Int?
+  thumbnail   String?
+  // One or more alternate sources (mp4/hls) will be resolved at runtime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  plays       Play[]
+  @@unique([mediaId, number])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId   String
+  createdAt DateTime @default(now())
+  @@unique([userId, mediaId])
+}
+
+model Play {
+  id        String   @id @default(cuid())
+  userId    String?
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  mediaId   String
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  episodeId String?
+  startedAt DateTime @default(now())
+  completed Boolean  @default(false)
+}
+
+enum MediaType {
+  MOVIE
+  SERIES
+  ANIME
+  SOAP
+  TELENOVELA
+}
+
+enum Source {
+  INTERNET_ARCHIVE
+}
